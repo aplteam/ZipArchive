@@ -12,12 +12,12 @@
 
  zipFilename←path,'/My ZipFile.zip'
  myZip←⎕NEW ##.ZipArchive(,⊂zipFilename)
- path2 myZip.Add(1+≢path2)↓¨⊃('recursive' 1)F.Dir path,'/src/'
+ path2 myZip.Add(1+≢path2)↓¨⊃('recurse' 1)F.Dir2 path,'/src/'
 
  path2←∆GetTestFolderInTemp(1⊃⎕SI),'_2'
  myZip.Dispose
  zipFilename ##.ZipArchive.UnzipTo path2
- →T.GoToTidyUp≢/{(≢⍵)↓¨⊃F.Dir ⍵}¨(path,'/src/')(path2,'/')
+ →T.GoToTidyUp≢/{(≢⍵)↓¨⊃F.Dir2 ⍵}¨(path,'/src/')(path2,'/')
 
  r←T._OK
 

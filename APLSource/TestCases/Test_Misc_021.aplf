@@ -17,7 +17,7 @@
  list1←myZip.List
  myZip.Dispose
 
- list2←⊃('recursive' 1)F.Dir ##.CiderConfig.HOME,'/TestData/'
+ list2←⊃('recurse' 1)F.Dir2 ##.CiderConfig.HOME,'/TestData/'
  list2/⍨←F.IsFile list2
  :If 'Win'≢##.APLTreeUtils2.GetOperatingSystem ⍬
      list1←'/',¨list1  ⍝ On non- Windows platforms a leading "/" is part of the names
