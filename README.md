@@ -13,7 +13,7 @@ The purpose of this was to not rely on .NET under Linux etc if one just wants to
 
 ## Requirements
 
-* `ZipArchive` runs under Dyalog 18.0 and later
+* `ZipArchive` runs under Dyalog 18.2 and later
 * Under Windows .NET is required , but that will always be available anyway
 
 ## Using shared methods
@@ -38,13 +38,17 @@ then the files in the ZIP carry only the names `readme.txt` and `sub/foo.dll` ra
 
 ## Using instance methods
 
-First you need to create an instance. The constructor requires the name of the ZIP file to be created (if it does not exists yet) or, in case it already exists, replaced or altered:
+First you need to create an instance. The constructor requires the name of the ZIP file. If the file does not exist yet it is created, otherwise it is opened:
 
 ```
- myZip←ZipArchive (,⊂'C:\Temp\MyZip')
+ myZip←⎕NEW ZipArchive (,⊂'C:\Temp\MyZip')
 ```
 
-By default if the zip file already exists it is overwritten.
+To replace an existing ZIP file rather than open it, pass a 1 (the `overwriteFlag`) as second argument:
+
+```
+ myZip←⎕NEW ZipArchive ('C:\Temp\MyZip' 1)
+```
 
 The instance offers these methods:
 

@@ -1,6 +1,7 @@
 {
   api: "ZipArchive",
   assets: "",
+  checkLICENSEfile: 1,
   description: "Zipping and unzipping with .NET on Windows and zip/unzip on other platforms",
   documentation: "",
   files: "",
@@ -9,7 +10,7 @@
   license: "MIT",
   lx: "",
   maintainer: "kai@aplteam.com",
-  minimumAplVersion: "18.0",
+  minimumAplVersion: "18.2",
   ml: 1,
   name: "ZipArchive",
   os_lin: 1,
@@ -19,5 +20,5 @@
   source: "APLSource/ZipArchive.aplc",
   tags: "zip-tools",
   userCommandScript: "",
-  version: "2.0.0+35",
+  version: "3.0.0+36",
 }

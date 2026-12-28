@@ -41,6 +41,21 @@
 
     ∇ History
       :Access Public Shared  
+    ⍝ * 3.0.0 from 2026-12-28
+    ⍝   * Requires Dyalog 18.2 or later
+    ⍝   * Breaking changes:
+    ⍝     * `ZipFolder` signals 22 on Windows when the ZIP file already exists; it used to add to that ZIP file
+    ⍝     * `ListZipContents` signals 22 on Windows when the ZIP file does not exist; it used to create it
+    ⍝     * `ExtractTo` signals 11 on Windows when a file would end up outside the target folder
+    ⍝     * A file that is not a valid ZIP file causes an error 11 rather than 90 on Windows
+    ⍝     * `ZipFolder` signals 11 on non-Windows platforms when "zip" reports a problem; that used to be ignored
+    ⍝   * Bug fixes on non-Windows platforms:
+    ⍝     * `ListZipContents` failed when the name of the ZIP file contained a space
+    ⍝     * `Delete` did nothing when only a single file was specified
+    ⍝     * `UnzipTo` changed permissions from the root directory downwards when `targetFolder` was empty
+    ⍝     * `UnzipTo` could report a failure although everything was unzipped when the ZIP file contained folders
+    ⍝   * Packages updated
+    ⍝   * Documentation corrected
     ⍝ * 2.0.0 from 2025-03-04
     ⍝   * Potentially breaking: misspelled `MassageZipConentList` corrected
     ⍝   * Potentially breaking change: `Version` now returns a char vector with the version from the package config file
@@ -188,7 +203,7 @@
       :If IsWindows
           {}_ZipArchive.Delete filenames
       :Else
-          filenames←F.NormalizePath⊆filenames
+          filenames←F.NormalizePath¨⊆filenames  ⍝ The ¨ is essential: without it a single name would come back un-nested
           :If 0<≢filenames←(filenames∊List)/filenames
               (rc msg)←Exec'zip -d "',(_filename~'"'),'"',∊' ',¨'"',¨(filenames~'"'),¨'"'
               msg Assert 0=rc
@@ -239,7 +254,7 @@
 
     ⍝⍝⍝⍝⍝ Shared stuff ⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝⍝
 
-    ∇ zipFilename←sourceFolder ZipFolder zipFilename;F;res
+    ∇ zipFilename←sourceFolder ZipFolder zipFilename;F;msg;rc
     ⍝ Takes a folder and zips it. `zipFilename` must not exist.\\
     ⍝ Returns the fully expanded name of `zipFilename`.\\
     ⍝ This is a workaround thats gets around the `\` problem on Linux and Mac-OS.\\
@@ -252,7 +267,8 @@
       :Else
           zipFilename←AddExtension zipFilename
           ('Is not a directory: ',sourceFolder)Assert(⊃⊃⎕CLASS ⎕THIS).##.FilesAndDirs.IsDir sourceFolder
-          res←Exec'cd "',('expand'F.NormalizePath sourceFolder~'"'),'" && zip -r "',(zipFilename~'"'),'" *'
+          (rc msg)←Exec'cd "',('expand'F.NormalizePath sourceFolder~'"'),'" && zip -r "',(zipFilename~'"'),'" *'
+          msg Assert 0=rc
       :EndIf
     ∇
 
@@ -281,13 +297,13 @@
           :EndTrap
           :If rc≠0
               :If rc≠2
-              :OrIf ~(ListZipContents zipFilename){(∧/⍺∊⍵)∧∧/⍵∊⍺}(1+≢targetFolder)↓¨⊃F.Dir targetFolder,'/*'
+              :OrIf ~(ListZipContents zipFilename){(∧/⍺∊⍵)∧∧/⍵∊⍺}('recurse' 2)('dropPath' 1)F.ListFiles2 targetFolder
                   msg Assert 0=rc
               :EndIf
           :EndIf
           ⍝ On my Ubuntu VM under Hyper-V I get files and dirs with no priviliges, so defaults need to be established:
-          {}{Exec'chmod 666 "',(⍵~'"'),'"'}EachIfNotEmpty'recursive'F.ListFiles targetFolder,'/'
-          {}{Exec'chmod 777 "',(⍵~'"'),'"'}EachIfNotEmpty'recursive'F.ListDirs targetFolder,'/'
+          {}{Exec'chmod 666 "',(⍵~'"'),'"'}EachIfNotEmpty('recurse' 2)F.ListFiles2 targetFolder
+          {}{Exec'chmod 777 "',(⍵~'"'),'"'}EachIfNotEmpty('recurse' 2)F.ListDirs2 targetFolder
       :EndIf
     ∇
 
@@ -301,7 +317,7 @@
           instance.Dispose
       :Else
           zipFilename←AddExtension zipFilename
-          (rc msg)←Exec'unzip -l ',zipFilename
+          (rc msg)←Exec'unzip -l "',(zipFilename~'"'),'"'
           msg Assert 0=rc
           r←MassageZipContentList msg
       :EndIf
@@ -355,8 +371,8 @@
       }
 
       CheckMinVersion←{
-          IfAtLeastVersion 18:shy←1
-          'This class requires at least version 18.0 of Dyalog APL'⎕SIGNAL 11
+          IfAtLeastVersion 18.2:shy←1
+          'This class requires at least version 18.2 of Dyalog APL'⎕SIGNAL 11
       }
 
       EachIfNotEmpty←{

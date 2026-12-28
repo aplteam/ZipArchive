@@ -1,0 +1,21 @@
+ r←Test_Misc_053(stopFlag batchFlag);list;myZip;path;zipFilename;⎕TRAP
+⍝ List the contents of a ZIP file that has a space in its filename with the shared method
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ path←∆GetTestFolderInTemp 1⊃⎕SI
+ F.MkDir path,'/src'
+ (⊂'file1')F.NPUT path,'/src/file1.txt'
+
+ zipFilename←path,'/My ZipFile.zip'
+ myZip←⎕NEW ##.ZipArchive(,⊂zipFilename)
+ (path,'/src')myZip.Add'file1.txt'
+ myZip.Dispose
+ list←##.ZipArchive.ListZipContents zipFilename
+ →T.GoToTidyUp(,⊂'file1.txt')≢,list
+
+ r←T._OK
+
+∆TidyUp:
+ Assert 0=1⊃F.RmDir path
+⍝Done

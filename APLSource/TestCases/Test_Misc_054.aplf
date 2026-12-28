@@ -1,0 +1,22 @@
+ r←Test_Misc_054(stopFlag batchFlag);hasFailed;path;⎕TRAP
+⍝ ZipFolder must throw an error when the ZIP file cannot be created
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ path←∆GetTestFolderInTemp 1⊃⎕SI
+ F.MkDir path,'/src'
+ (⊂'file1')F.NPUT path,'/src/file1.txt'
+
+ hasFailed←0
+ :Trap 11 99   ⍝ 11 on non-Windows platforms, 99 from .NET
+     {}(path,'/src')##.ZipArchive.ZipFolder path,'/DoesNotExist/MyZipFile.zip'
+ :Else
+     hasFailed←1
+ :EndTrap
+ →T.GoToTidyUp~hasFailed
+
+ r←T._OK
+
+∆TidyUp:
+ Assert 0=1⊃F.RmDir path
+⍝Done
