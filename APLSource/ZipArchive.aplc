@@ -47,7 +47,7 @@
     ⍝     * `ZipFolder` signals 22 on Windows when the ZIP file already exists; it used to add to that ZIP file
     ⍝     * `ListZipContents` signals 22 on Windows when the ZIP file does not exist; it used to create it
     ⍝     * `ExtractTo` signals 11 on Windows when a file would end up outside the target folder
-    ⍝     * A file that is not a valid ZIP file causes an error 11 rather than 90 on Windows
+    ⍝     * A file that is not a valid ZIP file causes an error 11 rather than 90 on Windows, except in `UnzipTo`
     ⍝     * `ZipFolder` signals 11 on non-Windows platforms when "zip" reports a problem; that used to be ignored
     ⍝   * Bug fixes on non-Windows platforms:
     ⍝     * `ListZipContents` failed when the name of the ZIP file contained a space
@@ -307,14 +307,12 @@
       :EndIf
     ∇
 
-    ∇ r←ListZipContents zipFilename;F;instance;msg;myZip;rc;zipFilename
-    ⍝ List the contents of a ZIP file
+    ∇ r←ListZipContents zipFilename;F;msg;rc
+    ⍝ List the contents of a ZIP file. An error is thrown if it does not exist.
       :Access Public Shared
       F←(⊃⊃⎕CLASS ⎕THIS).##.FilesAndDirs
       :If IsWindows
-          instance←⎕NEW ##.DotNetZip(,⊂zipFilename)
-          r←instance.List
-          instance.Dispose
+          r←##.DotNetZip.ListZipContents zipFilename
       :Else
           zipFilename←AddExtension zipFilename
           (rc msg)←Exec'unzip -l "',(zipFilename~'"'),'"'

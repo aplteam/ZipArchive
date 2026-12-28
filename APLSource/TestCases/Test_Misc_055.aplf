@@ -1,0 +1,22 @@
+ r←Test_Misc_055(stopFlag batchFlag);hasFailed;path;zipFilename;⎕TRAP
+⍝ ListZipContents must throw an error when the ZIP file does not exist, and must not create it
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ path←∆GetTestFolderInTemp 1⊃⎕SI
+ zipFilename←path,'/DoesNotExist.zip'
+
+ hasFailed←0
+ :Trap 11 22   ⍝ 11 on non-Windows platforms, 22 on Windows
+     {}##.ZipArchive.ListZipContents zipFilename
+ :Else
+     hasFailed←1
+ :EndTrap
+ →T.GoToTidyUp~hasFailed
+ →T.GoToTidyUp F.Exists zipFilename
+
+ r←T._OK
+
+∆TidyUp:
+ Assert 0=1⊃F.RmDir path
+⍝Done
